@@ -2,5 +2,13 @@ web/img/
 web/fonts/
 web/music/
 *.xcodeproj/
-App/Info.plist
+ios/App/Info.plist
 __pycache__/
+target/
+desktop/gen/
+android/.gradle/
+android/build/
+android/*/build/
+android/cards/src/
+android/local.properties
+*.jks

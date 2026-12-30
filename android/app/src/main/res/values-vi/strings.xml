@@ -1,0 +1,10 @@
+<resources>
+    <string name="ready">Tệp đã sẵn sàng</string>
+    <string name="print">In</string>
+    <string name="save">Lưu</string>
+    <string name="send">Gửi</string>
+    <string name="saved">Đã lưu</string>
+    <string name="failed">Không thực hiện được.</string>
+    <string name="ok">Đồng ý</string>
+    <string name="cancel">Huỷ</string>
+</resources>

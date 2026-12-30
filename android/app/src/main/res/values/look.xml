@@ -1,0 +1,1 @@
+<resources><color name="paper">#FFFFFF</color><color name="red">#B3202C</color><style name="Look" parent="android:Theme.Material.Light.NoActionBar"><item name="android:colorPrimary">@color/red</item><item name="android:colorAccent">@color/red</item><item name="android:windowBackground">@color/paper</item></style></resources>

@@ -1,0 +1,12 @@
+name: release
+on: { workflow_dispatch: { inputs: { apple: { required: true }, android: { required: true }, windows: { required: true }, linux: { required: true }, version: { required: true } } } }
+permissions: { contents: write, actions: read }
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}', V: '${{ inputs.version }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh run download ${{ inputs.apple }} -R $R -n give-mac -D f; gh run download ${{ inputs.android }} -R $R -n give-android -D f; gh run download ${{ inputs.windows }} -R $R -n give-windows -D f; gh run download ${{ inputs.linux }} -R $R -n give-linux -D f
+          ls -la f; (cd f && sha256sum * > SHA256.txt); gh release create "v$V" f/* -R $R --target ${{ github.sha }} --title "Thiệp Mời $V" --notes-file NOTES.md

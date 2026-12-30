@@ -1,37 +1,126 @@
 name: build
-on: { push: { branches: [main] }, workflow_dispatch: {} }
+on:
+  push: { branches: [main] }
+  workflow_dispatch: { inputs: { only: { description: 'ios, android, windows, linux or empty', default: '' } } }
 permissions: { contents: read }
+env: { VERSION: 1.0.0 }
 jobs:
-  ios:
+  apple:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only apple') }}
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: newest Xcode, pictures and music
         run: |
           X=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
-          python3 fetch_assets.py; brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen; xcodegen generate; mkdir -p give out/Payload shots
-      - name: the app, not signed
+          python3 fetch_assets.py; which xcodegen || brew install -q xcodegen; mkdir -p give mac out/Payload shots; rm ios/web; mv web ios/web; cd ios && xcodegen generate
+      - name: iPhone and iPad, not signed
         run: |
-          set -o pipefail
-          xcodebuild -project ThiepMoi.xcodeproj -scheme ThiepMoi -configuration Release -destination 'generic/platform=iOS' -archivePath out/T.xcarchive CODE_SIGNING_ALLOWED=NO archive > shots/archive.txt 2>&1 || { grep -E "error:" shots/archive.txt | sort -u | head -60; exit 1; }
-          grep -E "warning:" shots/archive.txt | sort -u | head -30 || true
-          cp -R out/T.xcarchive/Products/Applications/ThiepMoi.app out/Payload/; plutil -p out/Payload/ThiepMoi.app/Info.plist; (cd out && zip -qry ../give/ThiepMoi-unsigned.ipa Payload)
-          ls out/Payload/ThiepMoi.app; test -f out/Payload/ThiepMoi.app/web/js/cards.js && test -f out/Payload/ThiepMoi.app/web/music/01.m4a && test -d out/Payload/ThiepMoi.app/Gallery && test -f out/Payload/ThiepMoi.app/PrivacyInfo.xcprivacy && echo "PASS ipa"
-          mkdir "out/Xcode project"; cp -R App web UITests project.yml ThiepMoi.xcodeproj README.txt "out/Xcode project/"; (cd out && zip -qry ../give/Xcode-project.zip "Xcode project"); ls -la give
+          (cd ios && xcodebuild -project ThiepMoi.xcodeproj -scheme ThiepMoi -configuration Release -destination 'generic/platform=iOS' -archivePath ../out/T.xcarchive CODE_SIGNING_ALLOWED=NO archive) > shots/archive.txt 2>&1 || { grep -E "error:" shots/archive.txt | sort -u | head -60; exit 1; }
+          grep -E "swift.*warning:" shots/archive.txt | sort -u | head -30 || true
+          A=out/Payload/ThiepMoi.app; cp -R out/T.xcarchive/Products/Applications/ThiepMoi.app out/Payload/; (cd out && zip -qry ../give/ThiepMoi-unsigned.ipa Payload); ls $A
+          test -f $A/web/js/cards.js && test -f $A/web/music/01.m4a && test -d $A/Gallery && test -f $A/PrivacyInfo.xcprivacy && echo "PASS ipa"
+          cp -R ios "out/Xcode project"; (cd out && zip -qry ../give/Xcode-project.zip "Xcode project"); ls -la give
       - uses: actions/upload-artifact@v4
-        with: { name: shots-give, path: give, compression-level: 0, retention-days: 7 }
+        with: { name: give-ios, path: give, compression-level: 0, retention-days: 14 }
+      - name: Mac
+        run: |
+          (cd ios && xcodebuild -project ThiepMoi.xcodeproj -scheme ThiepMoi -configuration Release -destination 'generic/platform=macOS,variant=Mac Catalyst' -derivedDataPath /tmp/dm ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build) > shots/mac-build.txt 2>&1 || { grep -E "error:" shots/mac-build.txt | sort -u | head -40; exit 1; }
+          A=$(find /tmp/dm/Build/Products -maxdepth 2 -name "ThiepMoi.app" | head -1); mkdir dmg; cp -R "$A" "dmg/Thiep Moi.app"; codesign --force --deep -s - "dmg/Thiep Moi.app"; codesign -v "dmg/Thiep Moi.app" && lipo -archs "dmg/Thiep Moi.app/Contents/MacOS/ThiepMoi"; ln -s /Applications dmg/Applications
+          hdiutil create -quiet -volname "Thiep Moi" -srcfolder dmg -format UDZO "mac/Thiep-Moi-$VERSION-mac.dmg"
+          open "dmg/Thiep Moi.app"; sleep 25; screencapture -x shots/mac.png || true; pgrep ThiepMoi && echo "PASS mac runs" || echo "FAIL mac"; pkill ThiepMoi || true; ls -la mac
+      - uses: actions/upload-artifact@v4
+        with: { name: give-mac, path: mac, compression-level: 0, retention-days: 14 }
       - name: walk through it in the simulator
         run: |
-          mkdir -p /tmp/walk; xcrun simctl list devices available > shots/devices.txt
+          mkdir -p /tmp/walk; xcrun simctl list devices available > shots/devices.txt; cd ios
           for want in "iPhone 1[678].* Pro Max" "iPad Pro 13"; do
-            D=$(grep -E "$want" shots/devices.txt | tail -1 | grep -oE '[0-9A-F-]{36}'); [ -z "$D" ] && { echo "FAIL no $want"; continue; }
+            D=$(grep -E "$want" ../shots/devices.txt | tail -1 | grep -oE '[0-9A-F-]{36}'); [ -z "$D" ] && { echo "FAIL no $want"; continue; }
             N=$(echo "$want" | cut -c1-6 | tr -d ' '); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
             xcrun simctl status_bar $D override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-            xcodebuild test -project ThiepMoi.xcodeproj -scheme ThiepMoi -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > shots/$N-full.txt 2>&1 || true
-            grep -E "error|failed|passed" shots/$N-full.txt | sort -u | tail -40 | tee shots/$N-test.txt; xcrun simctl shutdown $D
+            xcodebuild test -project ThiepMoi.xcodeproj -scheme ThiepMoi -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > ../shots/$N-full.txt 2>&1 || true
+            grep -E "error|failed|passed" ../shots/$N-full.txt | sort -u | tail -40 | tee ../shots/$N-test.txt; xcrun simctl shutdown $D
           done
-          cp /tmp/walk/*.png shots/ || true; cp ~/Library/Logs/DiagnosticReports/ThiepMoi* shots/ 2>/dev/null || true; rm -f shots/*-full.txt.gz; ls shots
+          cp /tmp/walk/*.png ../shots/ || true; cp ~/Library/Logs/DiagnosticReports/ThiepMoi* ../shots/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots-ios, path: shots, retention-days: 14, if-no-files-found: ignore }
+        with: { name: shots-apple, path: shots, retention-days: 14, if-no-files-found: ignore }
+
+  android:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only android') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env: { THIEPMOI_PASSWORD: '${{ secrets.ANDROID_PASSWORD }}', KEY64: '${{ secrets.ANDROID_KEYSTORE }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - name: build and sign
+        run: |
+          python3 fetch_assets.py; mkdir -p give shots; test -n "$KEY64" || { echo "the signing key is missing"; exit 1; }
+          echo "$KEY64" | base64 -d > $RUNNER_TEMP/k.jks; export THIEPMOI_KEYSTORE=$RUNNER_TEMP/k.jks; cd android
+          gradle -q :app:lintRelease :app:assembleRelease; cp app/build/outputs/apk/release/app-release.apk "../give/Thiep-Moi-$VERSION-android.apk"
+          rm app/src/main/assets/web; mkdir -p cards/src/main/assets; cp -R ../web cards/src/main/assets/web
+          gradle -q -Pstore=1 :app:bundleRelease; cp app/build/outputs/bundle/release/app-release.aab "../give/Thiep-Moi-$VERSION-google-play.aab"
+          rm $RUNNER_TEMP/k.jks; $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs "../give/Thiep-Moi-$VERSION-android.apk" && echo "PASS apk signed"; unzip -l "../give/Thiep-Moi-$VERSION-google-play.aab" | grep -c "cards/assets/web" ; ls -la ../give
+      - uses: actions/upload-artifact@v4
+        with: { name: give-android, path: give, compression-level: 0, retention-days: 14 }
+      - name: emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with: { api-level: 35, arch: x86_64, target: google_apis, profile: pixel_7, disk-size: 6000M, script: 'bash android/shots.sh give/Thiep-Moi-1.0.0-android.apk 2>&1 | tee shots/android-test.txt' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-android, path: shots, retention-days: 14, if-no-files-found: ignore }
+
+  windows:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only windows') }}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop }
+      - shell: bash
+        run: |
+          python fetch_assets.py; mkdir -p give shots; cd desktop; npx --yes @tauri-apps/cli@2 build --bundles nsis; cp target/release/bundle/nsis/*.exe "../give/Thiep-Moi-$VERSION-windows-setup.exe"
+          mkdir -p "../out/Thiep Moi"; cp target/release/thiepmoi.exe "../out/Thiep Moi/Thiep Moi.exe"; cp -R ../web "../out/Thiep Moi/web"; cd ../out; 7z a -tzip -bso0 "../give/Thiep-Moi-$VERSION-windows-portable.zip" "Thiep Moi"; ls -la ../give
+      - name: install and start it
+        shell: pwsh
+        run: |
+          Start-Process -Wait (Get-Item give\*setup.exe).FullName -ArgumentList '/S'; $e = Get-ChildItem "$env:LOCALAPPDATA\Thiep Moi" -Filter thiepmoi.exe -Recurse | Select-Object -First 1; Write-Host $e.FullName
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $n = 0
+          foreach ($p in '/', '/cards#/nb/paper/nbottle/make', '/wedding#/digital/velvet') { $x = Start-Process $e.FullName -ArgumentList $p -PassThru; Start-Sleep 18; $n++; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\shots\windows-$n.png"); if ($x.HasExited) { Write-Host 'FAIL windows closed' } else { Write-Host 'PASS windows runs'; Stop-Process $x } }
+      - uses: actions/upload-artifact@v4
+        with: { name: give-windows, path: give, compression-level: 0, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-windows, path: shots, retention-days: 14, if-no-files-found: ignore }
+
+  linux:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only linux') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop }
+      - run: |
+          sudo apt-get update -q; sudo apt-get install -yq libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev patchelf xdg-utils xvfb imagemagick dbus-x11
+          python3 fetch_assets.py; mkdir -p give shots; cd desktop; npx --yes @tauri-apps/cli@2 build --bundles deb,appimage
+          cp target/release/bundle/deb/*.deb "../give/Thiep-Moi-$VERSION-linux.deb"; cp target/release/bundle/appimage/*.AppImage "../give/Thiep-Moi-$VERSION-linux.AppImage"; ls -la ../give
+      - name: install and start it
+        run: |
+          sudo apt-get install -yq ./give/*.deb; export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1; Xvfb :9 -screen 0 1280x900x24 & sleep 2; B=$(dpkg -L $(dpkg-deb -f give/*.deb Package) | grep '/bin/' | head -1); echo "$B"
+          (timeout 25 dbus-run-session "$B" "/" &) ; sleep 18; import -window root shots/linux-deb.png; pgrep -x thiepmoi && echo "PASS deb runs" || echo "FAIL deb"; sleep 9
+          chmod +x give/*.AppImage; (timeout 40 dbus-run-session env APPIMAGE_EXTRACT_AND_RUN=1 ./give/*.AppImage "/cards#/bd" &) ; sleep 30; import -window root shots/linux-appimage.png; sleep 12
+      - uses: actions/upload-artifact@v4
+        with: { name: give-linux, path: give, compression-level: 0, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-linux, path: shots, retention-days: 14, if-no-files-found: ignore }

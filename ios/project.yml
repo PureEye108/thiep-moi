@@ -11,7 +11,7 @@ targets:
       - { path: App/Resources/Gallery, type: folder, buildPhase: resources }
       - { path: web, type: folder, buildPhase: resources }
     settings:
-      base: { PRODUCT_BUNDLE_IDENTIFIER: art.pureeye.thiepmoi, PRODUCT_NAME: ThiepMoi, TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Accent, SUPPORTS_MACCATALYST: NO }
+      base: { PRODUCT_BUNDLE_IDENTIFIER: art.pureeye.thiepmoi, PRODUCT_NAME: ThiepMoi, TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Accent, SUPPORTS_MACCATALYST: YES, DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO }
     info:
       path: App/Info.plist
       properties:

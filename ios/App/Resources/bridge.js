@@ -1,6 +1,8 @@
 /* Joins the drawing pages with the app. Runs before each page. */
 (function () {
   'use strict';
+  window.__ios = 1; if (document.documentElement) document.documentElement.classList.add('ios');
+  document.addEventListener('DOMContentLoaded', function () { document.documentElement.classList.add('ios'); });
   var A = window.webkit.messageHandlers.app, cfg = __CFG__, ask = function (m) { return A.postMessage(m); };
   try { localStorage.setItem('wi-me', '1'); localStorage.setItem('wi-lang', JSON.stringify(cfg.lang)); } catch (e) {} /* no visit counting in the app; the language of the app */
   var b64 = function (blob) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = no; r.readAsDataURL(blob); }); };

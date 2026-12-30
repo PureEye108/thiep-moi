@@ -1,0 +1,11 @@
+<resources>
+    <string name="app" translatable="false">Thiệp Mời</string>
+    <string name="ready">Your file is ready</string>
+    <string name="print">Print</string>
+    <string name="save">Save</string>
+    <string name="send">Send</string>
+    <string name="saved">Saved</string>
+    <string name="failed">That did not work.</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+</resources>
