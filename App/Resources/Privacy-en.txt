@@ -1,0 +1,20 @@
+# Privacy policy of Thiệp Mời
+30 December 2026
+You can use the app without an account. There are no adverts, no tracking and no visit counting in the app.
+## What stays on your device
+- Paper cards, PDF files and pictures: they are made on your phone and are not sent to us.
+- Guest lists, budgets, seating plans and the other tools.
+- Favourites, language and reminders.
+- Contacts: you pick single people in the window of iOS. Only their names are put into your list. We never see your address book.
+## What is stored on our server
+Only when you publish an online card: the names, date, place, words and photos that you put into it, and, if you add it, the bank account for gifts. When guests answer: their name, whether they come, how many people, and their wishes. If you ask for e-mail summaries of a wedding invitation: your e-mail address.
+Everybody who has the link of a card can see it. The answers of the guests can be read only with your private key, except for wishes that you choose to show on the card.
+To stop misuse, a shortened, changed code (hash) of the internet address is kept for about two days. It cannot be used to find your name.
+## Why, and with whom
+We use these data only to show your card and the answers. We do not sell them and do not use them for adverts. The server runs at Cloudflare. E-mail summaries are sent through Resend.
+## How long
+Cards, photos and answers are set to expire 90 days after the date of the party, or 90 days after the last change if there is no date. They then can no longer be opened, and are deleted. You can delete a card at any time in My cards: it is removed at once together with its photos and answers.
+## Children
+The app is made for adults who plan a party. Please add photos of children only if you are their parent or have permission.
+## Your rights and contact
+You can see, change and delete your card yourself in the app. A guest who wants an answer removed can ask the host or write to us: SUPPORT_EMAIL

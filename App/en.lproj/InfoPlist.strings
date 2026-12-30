@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Used to take a photo for your card.";
+"NSPhotoLibraryUsageDescription" = "Used to put your own photos into your card.";
+"NSPhotoLibraryAddUsageDescription" = "Used to save your finished card to Photos.";
+"NSCalendarsUsageDescription" = "Used to add the party to your calendar.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Used to add the party to your calendar.";

@@ -1,0 +1,20 @@
+# Chính sách quyền riêng tư của Thiệp Mời
+Ngày 30 tháng 12 năm 2026
+Bạn dùng app mà không cần tài khoản. App không có quảng cáo, không theo dõi và không đếm lượt dùng.
+## Những gì chỉ nằm trên máy của bạn
+- Thiệp giấy, tệp PDF và ảnh: được làm ngay trên máy, không gửi cho chúng tôi.
+- Danh sách khách, dự trù chi phí, sơ đồ bàn và các tiện ích khác.
+- Mẫu yêu thích, ngôn ngữ và lời nhắc.
+- Danh bạ: bạn tự chọn từng người trong cửa sổ của iOS. App chỉ lấy tên đưa vào danh sách của bạn. Chúng tôi không xem được danh bạ.
+## Những gì lưu trên máy chủ
+Chỉ khi bạn tạo thiệp online: tên, ngày, địa điểm, lời mời và ảnh bạn đưa vào thiệp, cùng số tài khoản nhận mừng nếu bạn điền. Khi khách trả lời: tên khách, có đến hay không, số người và lời chúc. Nếu bạn bật email tóm tắt cho thiệp cưới: địa chỉ email của bạn.
+Ai có link thiệp đều xem được thiệp. Câu trả lời của khách chỉ đọc được bằng khoá riêng của bạn, trừ những lời chúc bạn chọn cho hiện trên thiệp.
+Để chống lạm dụng, một mã rút gọn đã biến đổi (hash) của địa chỉ internet được giữ khoảng hai ngày. Mã này không dùng để tìm ra tên bạn.
+## Dùng để làm gì, chia sẻ với ai
+Dữ liệu chỉ dùng để hiện thiệp và câu trả lời. Chúng tôi không bán và không dùng cho quảng cáo. Máy chủ đặt tại Cloudflare. Email tóm tắt được gửi qua Resend.
+## Giữ trong bao lâu
+Thiệp, ảnh và câu trả lời hết hạn sau 90 ngày kể từ ngày tiệc, hoặc 90 ngày sau lần sửa cuối nếu thiệp không có ngày. Sau đó thiệp không mở được nữa và sẽ bị xoá. Bạn có thể xoá thiệp bất cứ lúc nào trong mục Thiệp của tôi: thiệp, ảnh và câu trả lời bị xoá ngay.
+## Trẻ em
+App dành cho người lớn chuẩn bị tiệc. Bạn chỉ nên đưa ảnh trẻ em vào thiệp khi bạn là cha mẹ hoặc đã được phép.
+## Quyền của bạn và liên hệ
+Bạn tự xem, sửa và xoá thiệp ngay trong app. Khách muốn xoá câu trả lời có thể nhờ người mời hoặc viết cho chúng tôi: SUPPORT_EMAIL

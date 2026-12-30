@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Dùng để chụp ảnh đưa vào thiệp.";
+"NSPhotoLibraryUsageDescription" = "Dùng để đưa ảnh của bạn vào thiệp.";
+"NSPhotoLibraryAddUsageDescription" = "Dùng để lưu thiệp đã làm vào Ảnh.";
+"NSCalendarsUsageDescription" = "Dùng để thêm ngày tiệc vào lịch của bạn.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Dùng để thêm ngày tiệc vào lịch của bạn.";

@@ -1,0 +1,6 @@
+web/img/
+web/fonts/
+web/music/
+*.xcodeproj/
+App/Info.plist
+__pycache__/

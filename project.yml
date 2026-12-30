@@ -1,0 +1,44 @@
+name: ThiepMoi
+options: { bundleIdPrefix: art.pureeye, deploymentTarget: { iOS: "16.0" }, createIntermediateGroups: true, developmentLanguage: en }
+settings:
+  base: { MARKETING_VERSION: "1.0.0", CURRENT_PROJECT_VERSION: "1", SWIFT_VERSION: "5.0", CODE_SIGN_STYLE: Automatic }
+targets:
+  ThiepMoi:
+    type: application
+    platform: iOS
+    sources:
+      - { path: App, excludes: ["Resources/Gallery/**", "Resources/Gallery"] }
+      - { path: App/Resources/Gallery, type: folder, buildPhase: resources }
+      - { path: web, type: folder, buildPhase: resources }
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: art.pureeye.thiepmoi, PRODUCT_NAME: ThiepMoi, TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Accent, SUPPORTS_MACCATALYST: NO }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Thiệp Mời
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, vi, fr, es, de]
+        SupportEmail: YOUR_EMAIL
+        LSApplicationCategoryType: public.app-category.lifestyle
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Used to take a photo for your card.
+        NSPhotoLibraryUsageDescription: Used to put your own photos into your card.
+        NSPhotoLibraryAddUsageDescription: Used to save your finished card to Photos.
+        NSCalendarsUsageDescription: Used to add the party to your calendar.
+        NSCalendarsWriteOnlyAccessUsageDescription: Used to add the party to your calendar.
+        UILaunchScreen: { UIColorName: Launch }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: art.pureeye.thiepmoi.uitests, GENERATE_INFOPLIST_FILE: YES } }
+    dependencies: [{ target: ThiepMoi }]
+schemes:
+  ThiepMoi:
+    build: { targets: { ThiepMoi: all, UITests: [test] } }
+    test: { targets: [UITests] }
+    archive: { config: Release }
