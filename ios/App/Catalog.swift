@@ -32,7 +32,7 @@ enum Pictures {
     static func load(_ d: Design) async -> UIImage? {
         let f = file(d)
         if let i = kept.object(forKey: f.path as NSString) { return i }
-        let i = await Task.detached(priority: .userInitiated) { UIImage(contentsOfFile: f.path)?.preparingForDisplay() }.value
+        let i = await Task.detached(priority: .userInitiated) { () -> UIImage? in guard let i = UIImage(contentsOfFile: f.path) else { return nil }; return i.preparingForDisplay() ?? i }.value
         if let i { kept.setObject(i, forKey: f.path as NSString) }
         return i
     }
@@ -49,6 +49,6 @@ struct DesignPicture: View {
         }
         .aspectRatio(ratio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .task(id: Pictures.file(design)) { image = await Pictures.load(design) }
+        .task(id: Pictures.file(design)) { if let i = await Pictures.load(design) { image = i } }
     }
 }

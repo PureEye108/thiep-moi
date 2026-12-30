@@ -16,50 +16,62 @@ final class WalkTest: XCTestCase {
     func testVietnamese() { walk("vi") }
     func testEnglish() { walk("en") }
 
+    var web: XCUIElement { app.webViews.firstMatch }
+    func link(_ s: String) -> XCUIElement { app.webViews.links.matching(NSPredicate(format: "label == %@", s)).firstMatch }
+    func button(_ s: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", s)).firstMatch }
+    func press(_ e: XCUIElement, _ what: String) { let ok = e.waitForExistence(timeout: 20); XCTAssertTrue(ok, "missing: " + what); if ok { e.tap(); sleep(2) } }
+    func reach(_ e: XCUIElement) { for _ in 0..<16 where !(e.exists && e.isHittable) { web.swipeUp(velocity: .fast) } }
+    func hideKeyboard() {
+        for n in ["Done", "Xong", "selected", "checkmark"] where app.keyboards.count > 0 && app.toolbars.buttons[n].exists { app.toolbars.buttons[n].tap(); sleep(1) }
+        if app.keyboards.count > 0 { web.swipeDown(); sleep(1) }
+    }
+    /// a wish needs only a name
+    func fillWish() {
+        press(app.webViews.staticTexts[t("Wish someone a happy birthday", "Chúc mừng sinh nhật ai đó")].firstMatch, "wish")
+        type(app.webViews.textFields.firstMatch, t("Mia", "Bé Na")); hideKeyboard()
+    }
+
     func walk(_ l: String) {
         continueAfterFailure = true
         lang = l
-        app.launchArguments = ["-lang", l, "-kind", "bd", "-paper", "NO"]
-        addUIInterruptionMonitor(withDescription: "system") { a in a.buttons.element(boundBy: a.buttons.count - 1).tap(); return true }
-        app.launch(); sleep(4); shot("gallery")
-        let kinds = app.segmentedControls.firstMatch.buttons
-        kinds.element(boundBy: 1).tap(); sleep(2); shot("baby")
-        kinds.element(boundBy: 2).tap(); sleep(2); shot("wedding")
-        app.segmentedControls.element(boundBy: 1).buttons.element(boundBy: 1).tap(); sleep(2); shot("wedding-paper")
-
-        // a wedding card on paper: look, fill in, file
+        app.launchArguments = ["-lang", l]
+        app.launch(); sleep(5); shot("gallery")
+        let kinds = app.segmentedControls.element(boundBy: 0).buttons, ways = app.segmentedControls.element(boundBy: 1).buttons
         let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'design-'")).firstMatch
-        XCTAssertTrue(first.waitForExistence(timeout: 10)); first.tap(); sleep(7); shot("paper-look")
-        let use = app.webViews.links.matching(NSPredicate(format: "label == %@ OR label == %@", t("Use this design", "Dùng mẫu này"), t("Use this one", "Chọn mẫu này"))).firstMatch
-        XCTAssertTrue(use.waitForExistence(timeout: 20), "no page or no button in the drawing page"); if use.exists { use.tap(); sleep(3) }
-        shot("paper-form")
-        back(); sleep(2); shot("after-back"); if app.buttons["back"].exists { back() }
+        kinds.element(boundBy: 1).tap(); sleep(3); shot("baby")
+        kinds.element(boundBy: 2).tap(); sleep(3); shot("wedding")
+        ways.element(boundBy: 1).tap(); sleep(3); shot("wedding-paper")
+        press(first, "design"); sleep(7); shot("wedding-paper-look")
+        press(link(t("Use this design", "Dùng mẫu này")), "use"); sleep(2); shot("wedding-paper-form")
+        back(); sleep(1); back()
+
+        // a birthday card on paper: the finished file opens in the app
+        kinds.element(boundBy: 0).tap(); sleep(2); press(first, "design"); sleep(5)
+        press(link(t("Use this design", "Dùng mẫu này")), "use"); sleep(1); fillWish()
+        if button(t("See the card", "Xem thiệp")).exists { button(t("See the card", "Xem thiệp")).tap(); sleep(4); shot("paper-preview"); button(t("Your words", "Điền thông tin")).tap(); sleep(1) }
+        let home = button(t("PDF to print at home", "PDF in ở nhà")); reach(home); shot("paper-files"); press(home, "pdf")
+        let ready = app.staticTexts[t("Your file is ready", "Tệp đã sẵn sàng")].firstMatch
+        XCTAssertTrue(ready.waitForExistence(timeout: 60), "no file"); sleep(3); shot("paper-file")
+        app.buttons[t("Done", "Xong")].firstMatch.tap(); sleep(2); back(); sleep(1); back()
 
         // an online birthday card, really published
-        app.segmentedControls.element(boundBy: 1).buttons.element(boundBy: 0).tap(); kinds.element(boundBy: 0).tap(); sleep(2)
-        first.tap(); sleep(6); shot("online-look")
-        let use2 = app.webViews.links.matching(NSPredicate(format: "label == %@ OR label == %@ OR label == %@", t("Use this design", "Dùng mẫu này"), t("Use this one", "Chọn mẫu này"), t("Use this card", "Dùng mẫu này"))).firstMatch
-        XCTAssertTrue(use2.waitForExistence(timeout: 20)); if use2.exists { use2.tap(); sleep(3) }
-        let f = app.webViews.textFields
-        type(f.element(boundBy: 0), t("Mia", "Bé Na")); shot("online-form")
-        app.swipeDown()
-        // a wish needs no date and place
-        app.webViews.radioButtons.element(boundBy: 1).exists ? app.webViews.radioButtons.element(boundBy: 1).tap() : app.webViews.otherElements.radioButtons.firstMatch.tap(); sleep(2)
-        let go = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'link'")).firstMatch
-        for _ in 0..<14 where !go.isHittable { app.webViews.firstMatch.swipeUp(velocity: .fast) }
-        shot("publish"); if go.exists { go.tap() }
+        ways.element(boundBy: 0).tap(); sleep(2); press(first, "design"); sleep(6); shot("online-look")
+        press(link(t("Use this design", "Dùng mẫu này")), "use"); sleep(1); shot("online-form"); fillWish()
+        let go = button(t("Make my link", "Tạo link thiệp")); reach(go); shot("publish"); press(go, "publish")
         let share = app.descendants(matching: .any)["share"].firstMatch
-        XCTAssertTrue(share.waitForExistence(timeout: 40), "the card was not published"); sleep(4); shot("card")
+        XCTAssertTrue(share.waitForExistence(timeout: 40), "the card was not published"); sleep(5); shot("card")
         if share.exists {
+            app.buttons[t("QR code", "Mã QR")].firstMatch.tap(); sleep(2); shot("qr"); app.buttons[t("Done", "Xong")].firstMatch.tap(); sleep(1)
+            press(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", t("Change the card", "Sửa thiệp"))).firstMatch, "change"); sleep(5); shot("change"); back(); sleep(3)
             let del = app.descendants(matching: .any)["delete"].firstMatch
             for _ in 0..<6 where !del.isHittable { app.swipeUp() }
-            del.tap(); sleep(1); shot("delete"); app.alerts.buttons.element(boundBy: 1).tap(); sleep(5)
+            del.tap(); sleep(1); shot("delete"); app.alerts.buttons[t("Remove", "Xoá")].firstMatch.tap(); sleep(6)
             XCTAssertFalse(share.exists, "the card was not deleted")
         }
         tab(1); shot("mine-empty")
         tab(2); shot("tools"); app.descendants(matching: .any)["tool-days"].firstMatch.tap(); sleep(4); shot("tool-days"); back()
         app.descendants(matching: .any)["tool-budget"].firstMatch.tap(); sleep(4); shot("tool-budget"); back()
-        tab(3); shot("settings"); app.buttons[t("Privacy", "Quyền riêng tư")].firstMatch.tap(); sleep(1); shot("privacy")
+        tab(3); shot("settings"); app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", t("Privacy", "Quyền riêng tư"))).firstMatch.tap(); sleep(1); shot("privacy")
         XCTAssertEqual(app.state, .runningForeground)
     }
 }

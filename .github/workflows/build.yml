@@ -40,7 +40,8 @@ jobs:
             D=$(grep -E "$want" ../shots/devices.txt | tail -1 | grep -oE '[0-9A-F-]{36}'); [ -z "$D" ] && { echo "FAIL no $want"; continue; }
             N=$(echo "$want" | cut -c1-6 | tr -d ' '); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
             xcrun simctl status_bar $D override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-            xcodebuild test -project ThiepMoi.xcodeproj -scheme ThiepMoi -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > ../shots/$N-full.txt 2>&1 || true
+            xcodebuild build-for-testing -project ThiepMoi.xcodeproj -scheme ThiepMoi -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > ../shots/$N-full.txt 2>&1 || true
+            for T in testVietnamese testEnglish; do xcrun simctl uninstall $D art.pureeye.thiepmoi || true; xcodebuild test-without-building -project ThiepMoi.xcodeproj -scheme ThiepMoi -destination "id=$D" -derivedDataPath /tmp/dd -only-testing:UITests/WalkTest/$T >> ../shots/$N-full.txt 2>&1 || true; done
             grep -E "error|failed|passed" ../shots/$N-full.txt | sort -u | tail -40 | tee ../shots/$N-test.txt; xcrun simctl shutdown $D
           done
           cp /tmp/walk/*.png ../shots/ || true; cp ~/Library/Logs/DiagnosticReports/ThiepMoi* ../shots/ 2>/dev/null || true

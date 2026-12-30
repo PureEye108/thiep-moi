@@ -5,3 +5,6 @@ html { -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: tra
 .apptoast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); max-width: 90vw; padding: 12px 18px; border-radius: 12px; background: #1d2550; color: #fff; font: 500 16px/1.4 'Be Vietnam Pro', sans-serif; z-index: 99; overflow-wrap: anywhere; }
 .fromcontacts { display: block; width: 100%; margin-top: 10px; }
 input, select, textarea { font-size: max(16px, 1em) !important; }
+/* iPhone draws date and time boxes wider than their column */
+.f, .two > *, .three > *, .four > * { min-width: 0; } input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 48px; text-align: left; } input::-webkit-date-and-time-value { text-align: left; }
+@media (max-width: 480px) { #nav a { padding: 8px 7px !important; font-size: 16px; } }
