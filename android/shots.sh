@@ -1,6 +1,7 @@
 #!/bin/bash
 # starts the app in the emulator, walks to some pages and takes pictures
 A=art.pureeye.thiepmoi; adb install -r "$1" && echo "PASS install"; adb logcat -c; adb shell settings put system screen_off_timeout 1800000
+adb shell settings put global hide_error_dialogs 1; sleep 20
 adb shell am start -W -n $A/.MainActivity; sleep 25; adb exec-out screencap -p > shots/android-1-home.png
 find(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml > /tmp/u.xml; python3 - "$1" <<'P' > /tmp/xy
 import re,sys
