@@ -5,7 +5,7 @@ import sys, os, re, json, hashlib, shutil
 S = sys.argv[1]; H = os.path.dirname(os.path.abspath(__file__)); D = H + '/web'; WEB = "'https://thiepmoi.pureeye.art'"
 shutil.rmtree(D, ignore_errors=True); os.makedirs(D + '/js'); os.makedirs(D + '/css')
 R = {  # file: [(old, new, how many)]
- 'cards.js': [("location.origin + HOME", WEB + " + '/'", 1), ("location.origin + '/c/'", WEB + " + '/c/'", 1), ("row(location.href)", "row(" + WEB + " + '/' + location.hash)", 1), ("text: T('change'), onclick", "text: T('change'), id: 'chgbtn', onclick", 1),
+ 'cards.js': [("VN && ui === 'vi' ? 'Thiệp Mời' : T('logo')", "'Thiệp Mời'", 1), ("location.origin + HOME", WEB + " + '/'", 1), ("location.origin + '/c/'", WEB + " + '/c/'", 1), ("row(location.href)", "row(" + WEB + " + '/' + location.hash)", 1), ("text: T('change'), onclick", "text: T('change'), id: 'chgbtn', onclick", 1),
               ("function save(b, n) { var a =", "function save(b, n) { if (window.Native) return Native.file(b, n); var a =", 1)],
  'app.js': [("location.origin + (CMK ? '/wedding' : '/')", WEB + " + '/wedding'", 1), ("location.origin + '/#/'", WEB + " + '/#/'", 1), ("location.origin + '/#/my/'", WEB + " + '/#/my/'", 1), ("location.origin + '/i/'", WEB + " + '/i/'", 1), ("href: '#/change'", "id: 'chgbtn', href: '#/change'", 1),
             ("function save(b, n) { var a =", "function save(b, n) { if (window.Native) return Native.file(b, n); var a =", 1)],

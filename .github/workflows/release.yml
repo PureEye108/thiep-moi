@@ -8,5 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          gh run download ${{ inputs.apple }} -R $R -n give-mac -D f; gh run download ${{ inputs.android }} -R $R -n give-android -D f; gh run download ${{ inputs.windows }} -R $R -n give-windows -D f; gh run download ${{ inputs.linux }} -R $R -n give-linux -D f
+          gh run download ${{ inputs.apple }} -R $R -p 'give-mac-*' -D m; mkdir -p f; cp $(ls m/*/*.dmg | tail -1) f/; gh run download ${{ inputs.android }} -R $R -n give-android -D f; gh run download ${{ inputs.windows }} -R $R -n give-windows -D f; gh run download ${{ inputs.linux }} -R $R -n give-linux -D f
           ls -la f; (cd f && sha256sum * > SHA256.txt); gh release create "v$V" f/* -R $R --target ${{ github.sha }} --title "Thiệp Mời $V" --notes-file NOTES.md
